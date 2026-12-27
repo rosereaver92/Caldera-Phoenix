@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.env*
+*.key
+*.basalt
+*.dll
+*.exe
+*.log
+runtime/
+evidence/
+models/
+deps/
+*.local.json

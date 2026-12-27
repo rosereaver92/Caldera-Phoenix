@@ -1,0 +1,15 @@
+{
+  "engine": "current",
+  "max-context": 524288,
+  "demonstrated-input": 263983,
+  "kv": "nvfp4",
+  "spec": 8,
+  "drafter": "dflash2",
+  "prefill": "auto:8192",
+  "resident-budget-gib": 0.5,
+  "ram-reserve-mib": 4096,
+  "vram-reserve-mib": 1536,
+  "checkpoint-pool-mib": 320,
+  "prompt-cache": 1,
+  "prompt-cache-root": 0
+}
