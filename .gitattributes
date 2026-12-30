@@ -4,3 +4,9 @@
 *.md text eol=lf
 *.json text eol=lf
 *.csv text eol=lf
+*.patch text eol=lf
+*.png binary
+*.yml text eol=lf
+*.txt text eol=lf
+compact/LICENSE text eol=lf
+compact/THIRD_PARTY_LICENSES text eol=lf

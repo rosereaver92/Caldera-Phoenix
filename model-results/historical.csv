@@ -1,0 +1,17 @@
+study,model,window,cache,method,n_sections,requests,source_tokens,total_prompt_tokens,generated_tokens,read_tps,generate_tps,elapsed_s,strict_correct,checks,observation
+Long,Gemma,131072,fp16,single,,1,119843,119856,225,2476,77.2,51.404,0,16,wrapped JSON; 10/16 values if wrapper ignored
+Long,Gemma,262144,fp16,single,,1,119843,119856,225,2533,74.7,50.425,0,16,wrapped JSON; 10/16 values if wrapper ignored
+Long,Muse Aggressive,262144,fp16,single,,1,119842,119994,876,1308,30.7,120.313,16,16,completed
+Long,Muse Aggressive,1048576,nvfp4,single,,1,119842,119994,956,1292,31.7,123.13,15,16,incorrect version
+Long,Gemma,131072,fp16,sections,9,9,1008733,1014570,6121,2456,76.6,518.644,,16,no final answer
+Long,Gemma,131072,fp16,sections,9,10,1008733,1015640,2019,2444,79.9,465.329,13,16,50/54 records retained
+Long,Gemma,262144,fp16,sections,4,5,1008733,1012467,1735,1232,64.4,874.809,,16,invalid citations
+Long,Gemma,262144,fp16,sections,16,17,1008733,1019385,5980,1486,101.6,768.057,,16,generation limit
+Long,Muse Aggressive,262144,fp16,sections,5,6,1008730,1084582,1333,1083,29.9,1048.906,15,16,54/54 records retained
+Long,Muse Aggressive,1048576,nvfp4,single,,1,1008730,1008882,894,495,17.9,2089.26,16,16,completed
+Muse 1.0,Muse,131072,fp16,single,,1,,4611,5367,,,132.374,100,100,completed
+Muse 1.0,Muse,262144,fp16,single,,1,,4611,5398,,,134.716,100,100,completed
+Muse 1.0,Muse,262144,fp16,single,,1,,249110,2846,,,568.996,20,20,completed
+Muse 1.0,Muse,262144,fp16,single,,1,,259343,2048,,,,,,411.03 s reading only; generation budget exhausted
+Muse 1.0,Muse,262144,fp16,Hermes labels,,1,245718,249467,,,,396.67,3,3,three labels only
+Muse 1.0,Muse,,,three 1M attempts,,3,,,,,,,,,no complete answer at 600 s in any attempt; 143360 to 146432 tokens at last logged batches

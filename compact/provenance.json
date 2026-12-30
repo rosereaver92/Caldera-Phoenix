@@ -1,0 +1,49 @@
+{
+  "definitions": [
+    "BASALT_PHOENIX_GROUP=1",
+    "BASALT_PHOENIX_ARENA=1",
+    "BASALT_PHOENIX_TIGHT=1",
+    "BASALT_PHOENIX_DEPTH_DIAG=1"
+  ],
+  "measured_executable_sha256": "d55ea1b77f172b65ca418af3ddd1d5e2c81ed13442d4f07d1e1748acbffdff54",
+  "measured_inputs_raw_sha256": {
+    "src/models/qwen4exp/prefill/expert_fp16.cpp": "a154f3716c45cd9c09a52a7804e5141e9617f1c7696cff5d260ceffa8b7a9b4a",
+    "src/models/qwen4exp/prefill/expert_mmq.cpp": "5e87027ccf3ef47d2362a0a1b006d81cc619cb30a0cd76bcaa1151183078be11",
+    "src/models/qwen4exp/prefill/expert_stream.cpp": "5ce3f165a7bfbfe76fe28710009590fe16d1b5e4256f819992edbf56cfec3d01",
+    "src/models/qwen4exp/prefill/experts.cpp": "9807a2146801151d45e8e01ffcb7b99ed604d5ef87ac326bac6e3cd149a7fa92",
+    "src/models/qwen4exp/prefill/layout.cpp": "c233b5ddfb17429ab798cedc1e8da3f22019040811933d05f77d435612ae0bc7",
+    "src/models/qwen4exp/prefill/phoenix_arena.hpp": "5c240030c27bbd59d482a32a404475eceef2e87478f07d80cb8e304d986c4b59",
+    "src/models/qwen4exp/prefill/phoenix_stream.hpp": "9e5c12ae12cf6c0e292e92766f5cb765cd8f856fdb579308f9ca9f9e858b26ee",
+    "src/models/qwen4exp/prefill/phoenix_tight.hpp": "5152bd3dbbcd795bd40e594d09fff84619656c8134f3fb846a7bf85eee1292d7",
+    "src/models/qwen4exp/prefill/qsa.cpp": "3e4050a90974e8c2067aec31b9157e0859095d56103723ced5cd99a17c93e0b6"
+  },
+  "original_lf_sha256": {
+    "src/models/qwen4exp/prefill/expert_fp16.cpp": "8584a34e8b01d4b1a89c2e5ba031b10cf33e7ff9d8b670e6c51975b72e78d125",
+    "src/models/qwen4exp/prefill/expert_mmq.cpp": "79a388c2a6fb6a420fb8471fd63a2c1cb072a008f16955c74fe43aac1466d9d2",
+    "src/models/qwen4exp/prefill/expert_stream.cpp": "cfa781fcaac88380ffae46109e2891f9c9da36ad1d44d26e666cf9f2394234f2",
+    "src/models/qwen4exp/prefill/experts.cpp": "9ca144f50556f303fc7c42882343a1ee614554f55a5ea85e310734c46532e071",
+    "src/models/qwen4exp/prefill/layout.cpp": "91f5af6c4e56bc31b2cdaa2783759655ab6db704e595ea9596579c71650f5bb8",
+    "src/models/qwen4exp/prefill/qsa.cpp": "578ba81c87155f14a17054b8eb503e26aa140625eb91cc18be1354b3e6ecc47d",
+    "src/models/qwen4exp/qwen4exp.cmake": "bd5bc7e2f6d210b5f3dacdf9f5c078b05a776e841ee44c14f2bc9884dade7ebd"
+  },
+  "patch_sha256": "612fb5bcf74bea11a9b0d0eafadc4daf23f5e0f159901e55ce60e280a6df8622",
+  "patched_lf_sha256": {
+    "src/models/qwen4exp/prefill/expert_fp16.cpp": "a154f3716c45cd9c09a52a7804e5141e9617f1c7696cff5d260ceffa8b7a9b4a",
+    "src/models/qwen4exp/prefill/expert_mmq.cpp": "5e87027ccf3ef47d2362a0a1b006d81cc619cb30a0cd76bcaa1151183078be11",
+    "src/models/qwen4exp/prefill/expert_stream.cpp": "f72bdfafbc794fadaa3c011745f5d7e7d036b5a3ffd5effad24b94dda9c1df21",
+    "src/models/qwen4exp/prefill/experts.cpp": "9807a2146801151d45e8e01ffcb7b99ed604d5ef87ac326bac6e3cd149a7fa92",
+    "src/models/qwen4exp/prefill/layout.cpp": "c233b5ddfb17429ab798cedc1e8da3f22019040811933d05f77d435612ae0bc7",
+    "src/models/qwen4exp/prefill/phoenix_arena.hpp": "5c240030c27bbd59d482a32a404475eceef2e87478f07d80cb8e304d986c4b59",
+    "src/models/qwen4exp/prefill/phoenix_stream.hpp": "9e5c12ae12cf6c0e292e92766f5cb765cd8f856fdb579308f9ca9f9e858b26ee",
+    "src/models/qwen4exp/prefill/phoenix_tight.hpp": "5152bd3dbbcd795bd40e594d09fff84619656c8134f3fb846a7bf85eee1292d7",
+    "src/models/qwen4exp/prefill/qsa.cpp": "2b2e54fa9c563133a1a8ec19b73c4206b8a8a841539c096f621fbc1ee7b249e7",
+    "src/models/qwen4exp/qwen4exp.cmake": "75bc6e75541be83dd9a40d9c8cc2fe0c8e417337cadfbffe65366674e7881562"
+  },
+  "revision": "bde86b041fc8f2fafcd383c5c481438c35274101",
+  "upstream": "https://github.com/yassinsolim/caldera",
+  "upstream_license_sha256": {
+    "LICENSE": "93e7240a1399b9cea1a65918ea14baea87d4f1fea60262afaaefca081a80df15",
+    "THIRD_PARTY_LICENSES": "7958c3fe0d6a724c6596a8ad1339bdd3742b94ee420f6784e8d6546cb54f8355"
+  },
+  "variant": "grouptightprobe"
+}

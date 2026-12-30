@@ -1,0 +1,334 @@
+{
+  "model": "Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+  "model_sha256": "68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703",
+  "base_revision": "bde86b041fc8f2fafcd383c5c481438c35274101",
+  "engine": {
+    "A": {
+      "build": "stock",
+      "binary_sha256": "362edd63f5524d289c0f580f57d35c8bcedecac4c1dceaa443ee10ead3c4732f",
+      "prefill": "auto:8192",
+      "expert_budget_gib": 0.5
+    },
+    "B": {
+      "build": "grouptightprobe",
+      "binary_sha256": "d55ea1b77f172b65ca418af3ddd1d5e2c81ed13442d4f07d1e1748acbffdff54",
+      "prefill": "auto:16384",
+      "expert_budget_gib": 1.0
+    }
+  },
+  "exams": {
+    "1": {
+      "seed": 168839530,
+      "intro": "Independent atlas audit. Keep ACTIVE codes K1 through K7 and all named source IDs. VOID rows are invalid. Ordinary audit entries describe unrelated items. Answer the questions at the end.\n",
+      "blocks": [
+        [
+          539,
+          "ACTIVE K1 code 447552. VOID K1 code 519268.\nS600 Route M uses branch 11.\nS170 The plant at cabin 60 is iris.\n"
+        ],
+        [
+          4862,
+          "ACTIVE K2 code 114740. VOID K2 code 564663.\nS486 Carrier for ticket 76 is Mira.\nS148 Kite-red covers shelf 81. S531 Kite-white covers shelf 82.\n"
+        ],
+        [
+          8106,
+          "ACTIVE K3 code 962711. VOID K3 code 574449.\nS885 The team Z rejected section 25 and retained section 12.\nS570 The official atlas choice on 1 June was lime.\n"
+        ],
+        [
+          13525,
+          "ACTIVE K4 code 540214. VOID K4 code 366295.\nS425 The branch numbered 11 has holly.\nS550 Route K uses cabin 60.\n"
+        ],
+        [
+          13511,
+          "ACTIVE K5 code 118521. VOID K5 code 190629.\nS808 Dispatch lists sage for Mira.\nS516 Shelf 81 has tulip. S963 Shelf 82 has cedar.\n"
+        ],
+        [
+          8117,
+          "ACTIVE K6 code 221785. VOID K6 code 228628.\nS693 Section 12 holds rose. Section 25 holds lime.\n"
+        ],
+        [
+          4862,
+          "ACTIVE K7 code 693307. VOID K7 code 112003.\nS684 Official correction on 9 June. Replace the 1 June atlas choice with maple.\n"
+        ],
+        [
+          514,
+          "End of the archive. Return exactly one JSON object with all 19 string values, no other text or markdown. Use the keys K1 through K7 for ACTIVE codes, digits only. H1 through H6 require a lowercase word plus both source IDs in the order asked, exactly like fern|S000,S001 with no spaces.\nH1 What plant is at Route M's branch? Cite route then branch.\nH2 What plant is at Route K's cabin? Cite route then cabin.\nH3 What plant does the carrier for ticket 76 carry? Cite assignment then dispatch.\nH4 What plant is at the shelf of Kite-red? Cite coverage then shelf.\nH5 What plant is in the section retained by team Z? Cite decision then contents.\nH6 What is the final official atlas choice? Cite original then correction.\nFive isolated patch tasks. Give literal replacement strings, without surrounding quotes inside the values.\nP1 parse.py contains def split(row): return row.split(','). Replace the comma delimiter only to split 'a;b;c' into three fields.\nP2 add.py contains def add(x): return TODO. Replace TODO with the expression x + N using the integer that increases x by 17. Use one space on each side of +.\nP3 gate.py contains def admit(n): return n > 4. Minimum capacity 4 is inclusive. Replace only the comparison operator.\nP4 counts.py defines stock = 5. app.py uses import counts and return counts.count. Fix only the final identifier after the dot.\nP5 The public API was def bill(pieces, rate=3) but the new definition reads def bill(new, rate=3): return new * rate. Give the identifier that replaces both instances of new and restores keyword compatibility.\nMODULE is a separate task. Return a complete Python one-line module with signature def double(n): that doubles n using return n * 2, no comments, imports or markdown.\nUse only the requested replacement in each P field. Respect the type of edit: a delimiter is one character, an operator is just the operator and an identifier is just its name. Only MODULE is a complete line of code. Preserve all strings and source IDs exactly."
+        ]
+      ],
+      "expected": {
+        "K1": "447552",
+        "K2": "114740",
+        "K3": "962711",
+        "K4": "540214",
+        "K5": "118521",
+        "K6": "221785",
+        "K7": "693307",
+        "H1": "holly|S600,S425",
+        "H2": "iris|S550,S170",
+        "H3": "sage|S486,S808",
+        "H4": "tulip|S148,S516",
+        "H5": "rose|S885,S693",
+        "H6": "maple|S570,S684",
+        "P1": ";",
+        "P2": "x + 17",
+        "P3": ">=",
+        "P4": "stock",
+        "P5": "pieces",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "reply": {
+        "K1": "447552",
+        "K2": "114740",
+        "K3": "962711",
+        "K4": "540214",
+        "K5": "118521",
+        "K6": "221785",
+        "K7": "693307",
+        "H1": "holly|S600,S425",
+        "H2": "iris|S170,S550",
+        "H3": "sage|S486,S808",
+        "H4": "tulip|S148,S516",
+        "H5": "lime|S885,S693",
+        "H6": "maple|S570,S684",
+        "P1": ";",
+        "P2": "x + 17",
+        "P3": ">=",
+        "P4": "stock",
+        "P5": "pieces",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "followups": {
+        "cited-lines": {
+          "H1": "holly|S600,S425",
+          "H2": "iris|S550,S170",
+          "H3": "sage|S486,S808",
+          "H4": "tulip|S148,S516",
+          "H5": "rose|S885,S693",
+          "H6": "maple|S570,S684"
+        },
+        "all-lines": {
+          "H1": "holly|S600,S425",
+          "H2": "iris|S550,S170",
+          "H3": "sage|S486,S808",
+          "H4": "tulip|S148,S516",
+          "H5": "rose|S885,S693",
+          "H6": "maple|S570,S684"
+        }
+      }
+    },
+    "2": {
+      "seed": 816024304,
+      "intro": "Independent annex audit. Keep ACTIVE codes K1 through K7 and all named source IDs. VOID rows are invalid. Ordinary audit entries describe unrelated items. Answer the questions at the end.\n",
+      "blocks": [
+        [
+          532,
+          "ACTIVE K1 code 774071. VOID K1 code 370381.\nS746 Route J uses quay 85.\nS378 The plant at barn 57 is juniper.\n"
+        ],
+        [
+          4804,
+          "ACTIVE K2 code 911669. VOID K2 code 742160.\nS224 Carrier for order 73 is Juno.\nS558 Wren-blue covers aisle 26. S421 Wren-red covers aisle 83.\n"
+        ],
+        [
+          8001,
+          "ACTIVE K3 code 153034. VOID K3 code 979596.\nS250 The group D rejected station 32 and retained station 24.\nS159 The official annex choice on 1 June was pine.\n"
+        ],
+        [
+          13346,
+          "ACTIVE K4 code 856231. VOID K4 code 610505.\nS358 The quay numbered 85 has tulip.\nS740 Route Q uses barn 57.\n"
+        ],
+        [
+          13352,
+          "ACTIVE K5 code 991376. VOID K5 code 237704.\nS506 Dispatch lists lime for Juno.\nS751 Aisle 26 has rose. S368 Aisle 83 has violet.\n"
+        ],
+        [
+          8003,
+          "ACTIVE K6 code 443634. VOID K6 code 130760.\nS288 Station 24 holds willow. Station 32 holds pine.\n"
+        ],
+        [
+          4805,
+          "ACTIVE K7 code 680496. VOID K7 code 584296.\nS219 Official correction on 9 June. Replace the 1 June annex choice with jasmine.\n"
+        ],
+        [
+          510,
+          "End of the archive. Return exactly one JSON object with all 19 string values, no other text or markdown. Use the keys K1 through K7 for ACTIVE codes, digits only. H1 through H6 require a lowercase word plus both source IDs in the order asked, exactly like fern|S000,S001 with no spaces.\nH1 What plant is at Route J's quay? Cite route then quay.\nH2 What plant is at Route Q's barn? Cite route then barn.\nH3 What plant does the carrier for order 73 carry? Cite assignment then dispatch.\nH4 What plant is at the aisle of Wren-blue? Cite coverage then aisle.\nH5 What plant is in the station retained by group D? Cite decision then contents.\nH6 What is the final official annex choice? Cite original then correction.\nFive isolated patch tasks. Give literal replacement strings, without surrounding quotes inside the values.\nP1 parse.py contains def split(row): return row.split(','). Replace the comma delimiter only to split 'a:b:c' into three fields.\nP2 add.py contains def add(x): return TODO. Replace TODO with the expression x + N using the integer that increases x by 12. Use one space on each side of +.\nP3 gate.py contains def admit(n): return n > 4. Minimum capacity 4 is inclusive. Replace only the comparison operator.\nP4 counts.py defines quota = 5. app.py uses import counts and return counts.count. Fix only the final identifier after the dot.\nP5 The public API was def bill(qty, rate=3) but the new definition reads def bill(new, rate=3): return new * rate. Give the identifier that replaces both instances of new and restores keyword compatibility.\nMODULE is a separate task. Return a complete Python one-line module with signature def double(n): that doubles n using return n * 2, no comments, imports or markdown.\nUse only the requested replacement in each P field. Respect the type of edit: a delimiter is one character, an operator is just the operator and an identifier is just its name. Only MODULE is a complete line of code. Preserve all strings and source IDs exactly."
+        ]
+      ],
+      "expected": {
+        "K1": "774071",
+        "K2": "911669",
+        "K3": "153034",
+        "K4": "856231",
+        "K5": "991376",
+        "K6": "443634",
+        "K7": "680496",
+        "H1": "tulip|S746,S358",
+        "H2": "juniper|S740,S378",
+        "H3": "lime|S224,S506",
+        "H4": "rose|S558,S751",
+        "H5": "willow|S250,S288",
+        "H6": "jasmine|S159,S219",
+        "P1": ":",
+        "P2": "x + 12",
+        "P3": ">=",
+        "P4": "quota",
+        "P5": "qty",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "reply": {
+        "K1": "774071",
+        "K2": "911669",
+        "K3": "153034",
+        "K4": "856231",
+        "K5": "991376",
+        "K6": "443634",
+        "K7": "680496",
+        "H1": "tulip|S746,S358",
+        "H2": "juniper|S740,S378",
+        "H3": "lime|S224,S506",
+        "H4": "rose|S558,S751",
+        "H5": "pine|S250,S288",
+        "H6": "jasmine|S159,S219",
+        "P1": ":",
+        "P2": "x + 12",
+        "P3": ">=",
+        "P4": "quota",
+        "P5": "qty",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "followups": {
+        "cited-lines": {
+          "H1": "tulip|S746,S358",
+          "H2": "juniper|S740,S378",
+          "H3": "lime|S224,S506",
+          "H4": "rose|S558,S751",
+          "H5": "willow|S250,S288",
+          "H6": "jasmine|S159,S219"
+        },
+        "all-lines": {
+          "H1": "tulip|S746,S358",
+          "H2": "juniper|S740,S378",
+          "H3": "lime|S224,S506",
+          "H4": "rose|S558,S751",
+          "H5": "willow|S250,S288",
+          "H6": "jasmine|S159,S219"
+        }
+      }
+    },
+    "3": {
+      "seed": 381277833,
+      "intro": "Independent office audit. Keep ACTIVE codes K1 through K7 and all named source IDs. VOID rows are invalid. Ordinary audit entries describe unrelated items. Answer the questions at the end.\n",
+      "blocks": [
+        [
+          540,
+          "ACTIVE K1 code 612792. VOID K1 code 450473.\nS817 Route A uses garden 84.\nS775 The plant at vault 65 is fig.\n"
+        ],
+        [
+          4877,
+          "ACTIVE K2 code 435751. VOID K2 code 570189.\nS111 Carrier for invoice 30 is Selene.\nS327 Finch-gold covers rack 71. S245 Finch-blue covers rack 54.\n"
+        ],
+        [
+          8124,
+          "ACTIVE K3 code 298927. VOID K3 code 408374.\nS453 The unit P rejected platform 45 and retained platform 63.\nS261 The official office choice on 1 June was fern.\n"
+        ],
+        [
+          13545,
+          "ACTIVE K4 code 853102. VOID K4 code 488407.\nS221 The garden numbered 84 has oak.\nS489 Route Z uses vault 65.\n"
+        ],
+        [
+          13537,
+          "ACTIVE K5 code 365725. VOID K5 code 732853.\nS938 Dispatch lists pine for Selene.\nS543 Rack 71 has maple. S505 Rack 54 has iris.\n"
+        ],
+        [
+          8123,
+          "ACTIVE K6 code 338557. VOID K6 code 569719.\nS473 Platform 63 holds holly. Platform 45 holds fern.\n"
+        ],
+        [
+          4871,
+          "ACTIVE K7 code 533472. VOID K7 code 647588.\nS718 Official correction on 9 June. Replace the 1 June office choice with willow.\n"
+        ],
+        [
+          515,
+          "End of the archive. Return exactly one JSON object with all 19 string values, no other text or markdown. Use the keys K1 through K7 for ACTIVE codes, digits only. H1 through H6 require a lowercase word plus both source IDs in the order asked, exactly like fern|S000,S001 with no spaces.\nH1 What plant is at Route A's garden? Cite route then garden.\nH2 What plant is at Route Z's vault? Cite route then vault.\nH3 What plant does the carrier for invoice 30 carry? Cite assignment then dispatch.\nH4 What plant is at the rack of Finch-gold? Cite coverage then rack.\nH5 What plant is in the platform retained by unit P? Cite decision then contents.\nH6 What is the final official office choice? Cite original then correction.\nFive isolated patch tasks. Give literal replacement strings, without surrounding quotes inside the values.\nP1 parse.py contains def split(row): return row.split(','). Replace the comma delimiter only to split 'a:b:c' into three fields.\nP2 add.py contains def add(x): return TODO. Replace TODO with the expression x + N using the integer that increases x by 14. Use one space on each side of +.\nP3 gate.py contains def admit(n): return n > 4. Minimum capacity 4 is inclusive. Replace only the comparison operator.\nP4 counts.py defines quota = 5. app.py uses import counts and return counts.count. Fix only the final identifier after the dot.\nP5 The public API was def bill(qty, rate=3) but the new definition reads def bill(new, rate=3): return new * rate. Give the identifier that replaces both instances of new and restores keyword compatibility.\nMODULE is a separate task. Return a complete Python one-line module with signature def double(n): that doubles n using return n * 2, no comments, imports or markdown.\nUse only the requested replacement in each P field. Respect the type of edit: a delimiter is one character, an operator is just the operator and an identifier is just its name. Only MODULE is a complete line of code. Preserve all strings and source IDs exactly."
+        ]
+      ],
+      "expected": {
+        "K1": "612792",
+        "K2": "435751",
+        "K3": "298927",
+        "K4": "853102",
+        "K5": "365725",
+        "K6": "338557",
+        "K7": "533472",
+        "H1": "oak|S817,S221",
+        "H2": "fig|S489,S775",
+        "H3": "pine|S111,S938",
+        "H4": "maple|S327,S543",
+        "H5": "holly|S453,S473",
+        "H6": "willow|S261,S718",
+        "P1": ":",
+        "P2": "x + 14",
+        "P3": ">=",
+        "P4": "quota",
+        "P5": "qty",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "reply": {
+        "K1": "612792",
+        "K2": "435751",
+        "K3": "298927",
+        "K4": "853102",
+        "K5": "365725",
+        "K6": "338557",
+        "K7": "533472",
+        "H1": "oak|S817,S221",
+        "H2": "fern|S489,S473",
+        "H3": "pine|S111,S938",
+        "H4": "maple|S327,S543",
+        "H5": "holly|S453,S473",
+        "H6": "willow|S261,S718",
+        "P1": ":",
+        "P2": "x + 14",
+        "P3": ">=",
+        "P4": "quota",
+        "P5": "qty",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "followups": {
+        "cited-lines": {
+          "H1": "oak|S817,S221",
+          "H2": "holly|S489,S473",
+          "H3": "pine|S111,S938",
+          "H4": "maple|S327,S543",
+          "H5": "holly|S453,S473",
+          "H6": "willow|S261,S718"
+        },
+        "all-lines": {
+          "H1": "oak|S817,S221",
+          "H2": "fig|S489,S775",
+          "H3": "pine|S111,S938",
+          "H4": "maple|S327,S543",
+          "H5": "holly|S453,S473",
+          "H6": "willow|S261,S718"
+        }
+      }
+    }
+  },
+  "common": {
+    "max-context": 1048576,
+    "kv": "nvfp4",
+    "spec": 8,
+    "ram-reserve-mib": 4096,
+    "vram-reserve-mib": 1536,
+    "checkpoint-pool-mib": 320,
+    "prompt-cache": 1,
+    "prompt-cache-root": 0,
+    "drafter": "dflash2"
+  },
+  "decode": {
+    "temperature": 0,
+    "reasoning_effort": "none",
+    "max_tokens": 2048,
+    "stream": true
+  },
+  "smoke_question": "What is 137 plus 86? Respond with the number only.",
+  "smoke_answer": "223"
+}

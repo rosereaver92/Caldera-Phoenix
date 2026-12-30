@@ -1,0 +1,6 @@
+route,context,budget,attempts,normal_stops,blank,min_input,max_input,median_input,median_read_tps,median_generate_tps,median_first_visible_s,median_total_s
+Muse,262144,896,24,24,0,822,871,848.0,1172.959,42.897,6.737,9.659
+Muse Aggressive,262144,896,24,24,0,822,871,848.0,1474.8,34.9,7.016,9.529
+MiniCPM5 direct,32768,896,24,23,0,691,738,716.0,4713.085,233.02,0.154,0.917
+MiniCPM5 thinking,32768,896,24,9,12,689,736,714.0,4602.371,231.016,3.067,4.028
+MiniCPM5 expanded,32768,3072,24,22,2,689,736,714.0,4612.669,230.029,3.772,4.595

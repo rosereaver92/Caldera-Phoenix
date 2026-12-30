@@ -1,0 +1,7 @@
+exam,method,before,after,input_tokens,reused_tokens,output_tokens,session_load_s,extraction_s,request_s
+1,cited-lines,4,6,464,0,90,9.03,0.38263,4.563
+2,cited-lines,5,6,469,0,90,9.03,0.45566,4.031
+3,cited-lines,5,5,470,0,91,9.03,0.42247,3.844
+1,all-lines,4,6,467,0,90,9.05,0.03587,4.531
+2,all-lines,5,6,472,0,90,9.05,0.0345,3.829
+3,all-lines,5,6,468,0,90,9.05,0.05301,3.734

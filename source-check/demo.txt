@@ -1,0 +1,22 @@
+Plant swap rehearsal. Only letter-number source IDs carry evidence.
+
+S101 Route North stops at stand 3.
+S102 The plant at booth 5 is basil.
+S103 Tessa is the carrier for order 41.
+S104 The green van visits bay 9. S105 The blue van visits bay 7.
+S106 The judges rejected box 2 and kept box 8.
+S107 On 8 May the official pick was mint.
+Ordinary inventory entry. Six empty vases were returned to the shed.
+S108 Stand 3 displays lavender.
+S109 Route South stops at booth 5.
+S110 The manifest lists iris for Tessa.
+S111 Bay 9 has orchid. S112 Bay 7 has sage.
+S113 Box 8 contains rose. Box 2 contains mint.
+S114 Correction on 11 May. The official pick is now tulip.
+
+H1 Which plant is on Route North? Cite route then stand.
+H2 Which plant is on Route South? Cite route then booth.
+H3 Which plant does the order 41 carrier bring? Cite carrier assignment then manifest.
+H4 Which plant goes with the blue van? Cite van then bay.
+H5 What is in the box the judges kept? Cite decision then contents.
+H6 What is the final official pick? Cite original then correction.

@@ -1,0 +1,616 @@
+diff --git a/src/models/qwen4exp/prefill/expert_fp16.cpp b/src/models/qwen4exp/prefill/expert_fp16.cpp
+--- a/src/models/qwen4exp/prefill/expert_fp16.cpp
++++ b/src/models/qwen4exp/prefill/expert_fp16.cpp
+@@ -9,6 +9,8 @@
+ #include "basalt/prefill/moe_fp4.hpp"
+ #include "basalt/models/qwen4exp/prefill/kernels.hpp"
+ #include <cstring>
++
++#include "phoenix_tight.hpp"
+ 
+ namespace basalt::prefill {
+ 
+@@ -50,6 +52,7 @@
+ }
+ }  // namespace
+ using namespace detail;
++void detail::phoenix_tight_products_v1() {}
+ 
+ // The blob of the expert order[j] holds where the dequantizer can read it, or null when it must be streamed
+ const uint8_t* Prefill::Run::Chunk::Experts::Group::resident_blob(size_t j) {
+@@ -64,6 +67,14 @@
+     const int dq_batch = m.dq_batch;
+     const int q = (int) (j % dq_slots);
+     if (m.dq_of[q] == -(int) j - 2) return true;   // already computed by a grouped batch
++    if (!m.GU && (m.dq_of[q] == (int) j || !m.fp8_acts || !prefill_is_gfx12() ||
++                  !lay.native || !kernels::cpu::stq_pair_supported(lay.gu_type(l, e)) ||
++                  !kernels::cpu::stq_pair_supported(lay.d_type(l, e)) ||
++                  lay.fmt[(size_t) l].n_embd != N || lay.fmt[(size_t) l].n_ff != FF ||
++                  m.gemm.stream() != m.cs)) {
++        err = "prefill: unexpected tight STQ product dispatch";
++        return false;
++    }
+     int grouped_run = 0;
+     bool use_fp8 = false;
+     const size_t gu_sc_off = (((size_t) (2 * FF) * (size_t) N) + 15u) & ~size_t(15u);
+@@ -80,6 +91,10 @@
+                 // as they are. The trellis is dequantized on its own stream, so the GEMMs of the batch before still
+                 // reading their half of the ring run beside it instead of ahead of it.
+                 use_fp8 = m.fp8_acts && prefill_is_gfx12() && (f.n_embd % 128) == 0 && (f.n_ff % 128) == 0 && m.Xs_q != nullptr && m.Hh_q != nullptr;
++                if (!m.GU && !use_fp8) {
++                    err = "prefill: tight STQ requires FP8 products";
++                    return false;
++                }
+                 if (use_fp8) {
+                     const auto L = basalt::kernels::exl3_expert_layout(gt, dt, f.n_embd, f.n_ff);
+                     const void* bd[kMaxDqBatch] = {blob_dev};
+@@ -123,8 +138,10 @@
+                         dn8[i] = reinterpret_cast<uint8_t*>(m.dq_d[qi]);
+                         gus[i] = reinterpret_cast<float*>(gu8[i] + gu_sc_off);
+                         dns[i] = reinterpret_cast<float*>(dn8[i] + dn_sc_off);
+-                        gu_items[i] = {m.Xs_q + o0 * N, m.Xs_s + o0 * nkb_x, gu8[i], gus[i], m.GU + o0 * 2 * FF, ne};
+-                        sg_items[i] = {m.GU + o0 * 2 * FF, m.Hh_q + o0 * FF, m.Hh_s + o0 * nkb_h, ne};
++                        float* const gu_dst = m.GU ? m.GU + o0 * 2 * FF : phoenix_tight_gu(m.Dm, o0, ne, T * K, N, FF);
++                        if (!gu_dst) { err = "prefill: invalid tight STQ expert interval"; return false; }
++                        gu_items[i] = {m.Xs_q + o0 * N, m.Xs_s + o0 * nkb_x, gu8[i], gus[i], gu_dst, ne};
++                        sg_items[i] = {gu_dst, m.Hh_q + o0 * FF, m.Hh_s + o0 * nkb_h, ne};
+                         dn_items[i] = {m.Hh_q + o0 * FF, m.Hh_s + o0 * nkb_h, dn8[i], dns[i], m.Dm + o0 * N, ne};
+                         cudaStreamWaitEvent(m.dq_s, m.dq_free[qi], 0);
+                     }
+diff --git a/src/models/qwen4exp/prefill/expert_mmq.cpp b/src/models/qwen4exp/prefill/expert_mmq.cpp
+--- a/src/models/qwen4exp/prefill/expert_mmq.cpp
++++ b/src/models/qwen4exp/prefill/expert_mmq.cpp
+@@ -13,8 +13,11 @@
+ #include <algorithm>
+ #include <cstring>
+ 
++#include "phoenix_tight.hpp"
++
+ namespace basalt::prefill {
+ using namespace detail;
++void detail::phoenix_tight_gather_v1() {}
+ 
+ void Prefill::Run::Chunk::Experts::Group::prepare_products() {
+     if (use_mmq || mx8_l) {
+@@ -79,6 +82,8 @@
+             }
+         }
+ #endif
++        // Group::execute rejects this case immediately after prepare_products.
++        if (!m.fp8_acts && !m.GU) return;
+         if (!m.fp8_acts)
+             gather_rows16(m.mixed_h, m.src_dev, m.Xs, T * K, N, m.cs);
+     }
+diff --git a/src/models/qwen4exp/prefill/expert_stream.cpp b/src/models/qwen4exp/prefill/expert_stream.cpp
+--- a/src/models/qwen4exp/prefill/expert_stream.cpp
++++ b/src/models/qwen4exp/prefill/expert_stream.cpp
+@@ -6,6 +6,9 @@
+ #include "basalt/prefill/moe_fp4.hpp"
+ #include "basalt/core/peer_experts.hpp"
+ #include "basalt/log.hpp"
++#if defined(BASALT_PHOENIX_GROUP) && defined(BASALT_BACKEND_HIP)
++#include "phoenix_stream.hpp"
++#endif
+ #include <algorithm>
+ #include <utility>
+ #include <vector>
+@@ -139,10 +142,22 @@
+         // pick only gives its slot back
+         size_t k = seq_start[(size_t) l];
+         const size_t kend = seq_start[(size_t) l + 1];
++#if defined(BASALT_PHOENIX_GROUP) && defined(BASALT_BACKEND_HIP)
++        // prepare_products sets fp8_acts for eligible gfx12 layers only.
++        const bool phoenix_group = lay.native && m.fp8_acts && !use_mmq && !mx8_l && !fp4_l &&
++                                   !ppc && !m.ring_peer && !m.remote_res && m.dq_batch > 1;
++#if defined(BASALT_PHOENIX_DIAG)
++        int streamed = 0, grouped_runs = 0, grouped_followers = 0;
++#endif
++#endif
+         auto release_to = [&](int32_t e_stop) {
+             while (k < kend && seq[k].e < e_stop) {
+                 if (gg_nslots > 0) flush();   // the open group's slots get their event first
+                 const int sl = (int) (k % (size_t) m.ring);
++#if defined(BASALT_PHOENIX_GROUP) && defined(BASALT_BACKEND_HIP)
++                // Let the issuer read the previous group's release mapping before overwriting it.
++                if (phoenix_group) wait_issued(k);
++#endif
+                 cudaEventRecord(m.used[sl], m.cs);
+                 m.used_of[sl] = sl;
+                 consumed = ++k;
+@@ -155,10 +170,30 @@
+             if (k < kend && seq[k].e == e) {
+                 const int sl = (int) (k % (size_t) m.ring);
+                 wait_issued(k);
+-                if (!group_gather) {
++#if defined(BASALT_PHOENIX_GROUP) && defined(BASALT_BACKEND_HIP)
++                const bool computed = phoenix_group && m.dq_of[j % m.dq_slots] == -(int) j - 2;
++                if (phoenix_group && !computed) {
++                    const size_t last = phoenix_stq_last(lay, l, seq, k, kend, order, j, stage_of,
++                                                         m.ring, m.dq_batch, MMQ_GROUP);
++                    // The single issuer publishes copies in order. compute_fp16 waits on each
++                    // copied event on its dequantization stream, then releases the group together.
++                    if (last != k) wait_issued(last);
++                }
++#else
++                constexpr bool computed = false;
++#endif
++                if (!group_gather && !computed) {
+                     cudaStreamWaitEvent(m.cs, m.copied[sl], 0);
+                 }
+                 if (!compute(j, m.stage_dev[sl], sl)) return false;
++#if defined(BASALT_PHOENIX_DIAG) && defined(BASALT_PHOENIX_GROUP) && defined(BASALT_BACKEND_HIP)
++                if (phoenix_group && l == LB) {
++                    ++streamed;
++                    if (computed) ++grouped_followers;
++                    else if (j + 1 < order.size() && m.dq_of[(j + 1) % m.dq_slots] == -(int) (j + 1) - 2)
++                        ++grouped_runs;
++                }
++#endif
+                 consumed = ++k;
+                 if (!group_gather || gg_nslots == 0) give_back(consumed);   // its group was gathered
+             } else {
+@@ -172,6 +207,11 @@
+             }
+         }
+         release_to(m.g->n_expert);
++#if defined(BASALT_PHOENIX_DIAG) && defined(BASALT_PHOENIX_GROUP) && defined(BASALT_BACKEND_HIP)
++        if (l == LB)
++            basalt::log::info("basalt prefill", "phoenix fp8 layer=%d enabled=%d streamed=%d grouped_runs=%d grouped_experts=%d",
++                              (int) l, (int) phoenix_group, streamed, grouped_runs, grouped_runs + grouped_followers);
++#endif
+     }
+     return true;
+ }
+diff --git a/src/models/qwen4exp/prefill/experts.cpp b/src/models/qwen4exp/prefill/experts.cpp
+--- a/src/models/qwen4exp/prefill/experts.cpp
++++ b/src/models/qwen4exp/prefill/experts.cpp
+@@ -1,3 +1,4 @@
++#include "basalt/log.hpp"
+ #include "experts.hpp"
+ #include "basalt/core/progress.hpp"
+ #include "basalt/models/qwen4exp/prefill/prefill.hpp"
+@@ -6,10 +7,23 @@
+ #include "basalt/prefill/moe_fp4.hpp"
+ #include "basalt/core/peer_experts.hpp"
+ 
++#include "phoenix_tight.hpp"
++
+ namespace basalt::prefill {
+ using namespace detail;
++void detail::phoenix_tight_dispatch_v1() {}
+ 
+ bool Prefill::Run::Chunk::Experts::execute() {
++    if (!m.GU && (use_mmq || mx8_l || fp4_l || fused_l || fp4_fused_l || mx8_flat_l ||
++                  ppc || m.ring_peer || m.remote_res || m.cpu_share_now != 0.0 ||
++                  !lay.native || l < 0 || l >= 40 || lay.fmt.size() != 40 || g.n_expert != 256 ||
++                  N != 2048 || FF != 512 || K != 8 || T <= 0 || T > m.T || m.T > 65536 ||
++                  m.Xs || m.Hh || !m.Xs_q || !m.Xs_s || !m.Hh_q || !m.Hh_s || !m.Dm ||
++                  m.gemm.stream() != m.cs || m.dq_batch < 1 || m.dq_batch > 16 ||
++                  m.dq_slots != 2 * m.dq_batch)) {
++        err = "prefill: unexpected tight STQ execution path";
++        return false;
++    }
+     if (fused_l) {
+         if (!fused()) return false;
+     } else if (fp4_fused_l) {
+@@ -33,8 +47,21 @@
+ 
+ bool Prefill::Run::Chunk::Experts::Group::execute() {
+     if (!group()) return false;
++    if (!m.GU && (rows_cpu || rows_peer || rows_local != T * K ||
++                  !phoenix_tight_partition(m.off, m.cnt, order, T * K))) {
++        err = "prefill: unexpected tight STQ row assignment";
++        return false;
++    }
+     if (!cpu_start()) return false;
+     prepare_products();
++    if (!m.GU && !m.fp8_acts) {
++        err = "prefill: tight STQ gather did not select FP8";
++        return false;
++    }
++#if defined(BASALT_PHOENIX_DIAG) && BASALT_PHOENIX_DIAG == 1
++    if (!m.GU && l == 0)
++        basalt::log::info("basalt prefill", "phoenix tight fp8=1 chunk=%lld", (long long) T);
++#endif
+     if (!peer_experts()) return false;
+     if (!start_staging()) return false;
+     return walk();
+diff --git a/src/models/qwen4exp/prefill/layout.cpp b/src/models/qwen4exp/prefill/layout.cpp
+--- a/src/models/qwen4exp/prefill/layout.cpp
++++ b/src/models/qwen4exp/prefill/layout.cpp
+@@ -1,5 +1,9 @@
+ #include "state.hpp"
+ #include "layout.hpp"
++#if defined(BASALT_BACKEND_HIP) && defined(BASALT_PHOENIX_ARENA) && BASALT_PHOENIX_ARENA == 1
++#include "phoenix_arena.hpp"
++#include <cstring>
++#endif
+ #include "basalt/prefill/i8_gemm.hpp"
+ #include "basalt/ggml/ggml.h"
+ #include "basalt/models/qwen4exp/prefill/prefill.hpp"
+@@ -33,6 +37,8 @@
+ #include <string>
+ #include <memory>
+ #include <utility>
++
++#include "phoenix_tight.hpp"
+ 
+ namespace basalt::prefill {
+ using namespace detail;
+@@ -358,15 +364,37 @@
+     p.blk_gate = p.blk_off + (n_expert + 1);
+     return p;
+ }
++#if defined(BASALT_BACKEND_HIP) && defined(BASALT_PHOENIX_ARENA) && BASALT_PHOENIX_ARENA == 1
++static bool phoenix_arena(size_t T, int64_t n_expert, const MmqPlan& mp) {
++    if (T == 0 || T > 65536 || !mp.fallback || mp.any || mp.mx8_any || K != 8 || N != 2048 || FF != 512 ||
++        n_expert != 256 || models::qwen4exp::shape_index() != models::qwen4exp::kA3bShape) return false;
++    // As with mmq_plan(), the loaded model is constant for the process. Use
++    // one decision for sizing and carving. Exclude mixed-device sessions.
++    static const bool eligible = [] {
++        phoenix_tight_dispatch_v1();
++        phoenix_tight_gather_v1();
++        phoenix_tight_products_v1();
++        int devices = 0;
++        hipDeviceProp_t prop{};
++        return hipGetDeviceCount(&devices) == hipSuccess && devices == 1 &&
++               hipGetDeviceProperties(&prop, 0) == hipSuccess && std::strncmp(prop.gcnArchName, "gfx1201", 7) == 0 &&
++               phoenix_tight_pack(kernels::cpu::expert_layout());
++    }();
++    return eligible;
++}
++#endif
++
+ uint64_t moe_set_bytes(size_t T, int64_t n_expert, bool fused, bool fp4_fused) {
+     const MmqPlan& mp = mmq_plan();
+     const MoeBufs mb = moe_bufs(T, n_expert, fused, fp4_fused);
+     Alloc a; a.count_only = true; bool ok = true;
+     a.take<float>(T * n_expert, ok); a.take<float>(T * K, ok); a.take<int32_t>(T * K, ok); a.take<int32_t>(T * K, ok);
+     a.take<int32_t>(T * K, ok);
+-    if (mp.fallback) a.take<uint16_t>(T * K * N, ok);
+-    a.take<float>(mb.gu, ok);
+-    if (mp.fallback) a.take<uint16_t>(T * K * FF, ok);
++    if (!phoenix_arena(T, n_expert, mp)) {
++        if (mp.fallback) a.take<uint16_t>(T * K * N, ok);
++        a.take<float>(mb.gu, ok);
++        if (mp.fallback) a.take<uint16_t>(T * K * FF, ok);
++    }
+     if (mp.fallback && (N % 128) == 0) { a.take<uint8_t>(T * K * N, ok); a.take<float>(T * K * (N / 128), ok); }
+     if (mp.fallback && (FF % 128) == 0) { a.take<uint8_t>(T * K * FF, ok); a.take<float>(T * K * (FF / 128), ok); }
+     a.take<float>(dm_floats(T, fp4_fused), ok); a.take<uint16_t>(T * SFF, ok);
+@@ -483,9 +511,12 @@
+         m.logits = c.take<float>(T * m.g->n_expert, ok); m.w = c.take<float>(T * K, ok); m.ids = c.take<int32_t>(T * K, ok);
+         m.slot_dev = c.take<int32_t>(T * K, ok); m.src_dev = c.take<int32_t>(T * K, ok);
+         const MmqPlan& mp = mmq_plan();
+-        m.Xs = mp.fallback ? c.take<uint16_t>(T * K * N, ok) : nullptr;
+-        m.GU = c.take<float>(mb.gu, ok);
+-        m.Hh = mp.fallback ? c.take<uint16_t>(T * K * FF, ok) : nullptr;
++        // GU is always non-null in a successfully carved ordinary layout.
++        // Its absence marks the compact one, including after a relayout.
++        const bool tight = phoenix_arena(T, m.g->n_expert, mp);
++        m.Xs = !tight && mp.fallback ? c.take<uint16_t>(T * K * N, ok) : nullptr;
++        m.GU = !tight ? c.take<float>(mb.gu, ok) : nullptr;
++        m.Hh = !tight && mp.fallback ? c.take<uint16_t>(T * K * FF, ok) : nullptr;
+         m.Xs_q = (mp.fallback && (N % 128) == 0) ? c.take<uint8_t>(T * K * N, ok) : nullptr;
+         m.Xs_s = (mp.fallback && (N % 128) == 0) ? c.take<float>(T * K * (N / 128), ok) : nullptr;
+         m.Hh_q = (mp.fallback && (FF % 128) == 0) ? c.take<uint8_t>(T * K * FF, ok) : nullptr;
+diff --git a/src/models/qwen4exp/prefill/phoenix_arena.hpp b/src/models/qwen4exp/prefill/phoenix_arena.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/models/qwen4exp/prefill/phoenix_arena.hpp
+@@ -0,0 +1,37 @@
++#pragma once
++
++#include "basalt/kernels/cpu/exl3_cpu.hpp"
++#include "basalt/kernels/cpu/expert_layout.hpp"
++
++namespace basalt::prefill::detail {
++
++// Match prepare_products' all-expert check, restricted to the A3B STQ pack.
++// A layer's representative types alone are insufficient for mixed v8 tables.
++inline bool phoenix_stq_pack(const kernels::cpu::ExpertLayout& lay) {
++    if (!lay.native || lay.n_layers != 40 || lay.n_expert != 256 || lay.fmt.size() != 40) return false;
++    for (int64_t l = 0; l < lay.n_layers; ++l) {
++        const auto& f = lay.fmt[(size_t) l];
++        if (f.n_embd != 2048 || f.n_ff != 512) return false;
++        for (int64_t e = 0; e < lay.n_expert; ++e)
++            if (!kernels::cpu::stq_pair_supported(lay.gu_type(l, e)) ||
++                !kernels::cpu::stq_pair_supported(lay.d_type(l, e))) return false;
++    }
++    return true;
++}
++
++// prepare_products selects FP16 or FP8 once per layer. Its gather and the
++// products all use m.cs. Keep the full FP16 capacity and put the alternate
++// FP8 values and per-128 scales inside it, including both Alloc guard bands.
++template<class Alloc>
++void phoenix_fp8_plane(uint16_t* fp16, size_t elements, uint8_t*& q, float*& scales, bool& ok) {
++    q = nullptr;
++    scales = nullptr;
++    if (!ok || !fp16 || elements < 4096 || elements % 128 != 0) { ok = false; return; }
++    Alloc plane;
++    plane.base = reinterpret_cast<uint8_t*>(fp16);
++    plane.cap = elements * sizeof(uint16_t);
++    q = plane.template take<uint8_t>(elements, ok);
++    scales = plane.template take<float>(elements / 128, ok);
++}
++
++}  // namespace basalt::prefill::detail
+diff --git a/src/models/qwen4exp/prefill/phoenix_stream.hpp b/src/models/qwen4exp/prefill/phoenix_stream.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/models/qwen4exp/prefill/phoenix_stream.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++
++#include "stream_copy.hpp"
++#include "basalt/kernels/cpu/exl3_cpu.hpp"
++#include <algorithm>
++#include <vector>
++
++namespace basalt::prefill::detail {
++
++// The caller has matched seq[k] to order[j]. Map only the consecutive entries that
++// compute_fp16 can consume together. A resident, an unused stream entry or a new
++// format ends the run. Return the last copy the consumer must acquire before use.
++template<class Layout>
++size_t phoenix_stq_last(const Layout& lay, int64_t l, const std::vector<StreamEntry>& seq, size_t k, size_t kend,
++                        const std::vector<int32_t>& order, size_t j, std::vector<int>& stage_of,
++                        int ring, int dq_batch, int group_limit) {
++    const int gt = lay.gu_type(l, order[j]), dt = lay.d_type(l, order[j]);
++    if (!kernels::cpu::stq_pair_supported(gt) || !kernels::cpu::stq_pair_supported(dt)) return k;
++    const int limit = std::min({ring, dq_batch, group_limit});
++    int count = 1;
++    for (; count < limit && k + count < kend && j + count < order.size(); ++count) {
++        const int32_t e = order[j + count];
++        if (seq[k + count].e != e || lay.gu_type(l, e) != gt || lay.d_type(l, e) != dt) break;
++        stage_of[j + count] = (int) ((k + count) % (size_t) ring);
++    }
++    return k + count - 1;
++}
++
++}  // namespace basalt::prefill::detail
+diff --git a/src/models/qwen4exp/prefill/phoenix_tight.hpp b/src/models/qwen4exp/prefill/phoenix_tight.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/models/qwen4exp/prefill/phoenix_tight.hpp
+@@ -0,0 +1,56 @@
++#pragma once
++
++#if !defined(BASALT_BACKEND_HIP) || !defined(BASALT_PHOENIX_ARENA) || BASALT_PHOENIX_ARENA != 1 || \
++    !defined(BASALT_PHOENIX_TIGHT) || BASALT_PHOENIX_TIGHT != 1
++#error "The isolated tight layout requires HIP, BASALT_PHOENIX_ARENA=1 and BASALT_PHOENIX_TIGHT=1."
++#endif
++
++#include "phoenix_arena.hpp"
++#include <cstdint>
++#include <vector>
++
++namespace basalt::prefill::detail {
++
++// The tight layout references each replacement TU. A partial relink must
++// fail before any worker can run with omitted storage.
++void phoenix_tight_dispatch_v1();
++void phoenix_tight_gather_v1();
++void phoenix_tight_products_v1();
++
++inline bool phoenix_tight_pack(const kernels::cpu::ExpertLayout& lay) {
++    if (!phoenix_stq_pack(lay)) return false;
++    for (int64_t l = 0; l < lay.n_layers; ++l) {
++        const auto& f = lay.fmt[(size_t) l];
++        if (!kernels::cpu::stq_pair_supported(f.gu_type) || f.up_type != f.gu_type ||
++            !kernels::cpu::stq_pair_supported(f.d_type)) return false;
++        for (int64_t e = 0; e < lay.n_expert; ++e)
++            if (lay.up_type(l, e) != lay.gu_type(l, e)) return false;
++    }
++    return true;
++}
++
++// routing.cpp assigns consecutive ranges in expert-ID order before any
++// changes to the order in which those ranges are processed.
++inline bool phoenix_tight_partition(const std::vector<int32_t>& off, const std::vector<int32_t>& cnt,
++                                    const std::vector<int32_t>& order, int64_t rows) {
++    if (rows <= 0 || off.size() != 257 || cnt.size() != 256 || off[256] != rows) return false;
++    int64_t end = 0;
++    size_t next = 0;
++    for (int32_t e = 0; e < 256; ++e) {
++        if (off[e] != end || cnt[e] < 0) return false;
++        end += cnt[e];
++        if (cnt[e] && (next == order.size() || order[next++] != e)) return false;
++    }
++    return end == rows && next == order.size();
++}
++
++// Only the first ne * 2 * FF floats of THIS expert's ne * N destination
++// are live during gate/up. SwiGLU consumes them before down rewrites them
++// on that same stream. A global o0 * 2 * FF offset here would corrupt rows.
++inline float* phoenix_tight_gu(float* dm, int64_t o0, int64_t ne, int64_t rows, int64_t n, int64_t ff) {
++    if (!dm || n != 2048 || ff != 512 || 2 * ff > n || o0 < 0 || ne <= 0 ||
++        rows <= 0 || rows > 65536 * 8 || ne > rows || o0 > rows - ne) return nullptr;
++    return dm + o0 * n;
++}
++
++}  // namespace basalt::prefill::detail
+diff --git a/src/models/qwen4exp/prefill/qsa.cpp b/src/models/qwen4exp/prefill/qsa.cpp
+--- a/src/models/qwen4exp/prefill/qsa.cpp
++++ b/src/models/qwen4exp/prefill/qsa.cpp
+@@ -25,9 +25,33 @@
+ #include <vector>
+ #include <exception>
+ #include <string>
++#if defined(BASALT_BACKEND_HIP) && ((defined(BASALT_PHOENIX_DEPTH) && BASALT_PHOENIX_DEPTH) || \
++                                   (defined(BASALT_PHOENIX_DEPTH_DIAG) && BASALT_PHOENIX_DEPTH_DIAG))
++#define PHOENIX_DEPTH_PROBE 1
++#include "basalt/models/qwen4exp/shape.hpp"
++#include <atomic>
++#endif
+ 
+ namespace basalt::prefill {
+ using namespace detail;
++
++#if defined(PHOENIX_DEPTH_PROBE)
++namespace {
++constexpr int64_t kDepthRows = 64;       // two complete BF_QT tiles
++constexpr int64_t kDepthBlocks = 65536;
++
++bool depth_device() {
++    static const bool ok = [] {
++        int count = 0;
++        hipDeviceProp_t prop{};
++        return hipGetDeviceCount(&count) == hipSuccess && count == 1 &&
++               hipGetDeviceProperties(&prop, 0) == hipSuccess &&
++               std::strncmp(prop.gcnArchName, "gfx1201", 7) == 0;
++    }();
++    return ok;
++}
++}  // namespace
++#endif
+ 
+ bool Prefill::Run::Chunk::qsa(const core::LayerView& v) {
+     // ======================= QSA =======================
+@@ -192,7 +216,8 @@
+     // context scores and selects wide windows (full grids, few launches) where a long one keeps its rows.  Every
+     // kernel takes the row stride as a parameter and writes only below the query's own block count: the ids do not change.
+     int64_t sel_win = m.sel_batch, sel_stride = m.max_blocks;
+-    if (basalt::kernels::qsa_block_scores_bf16_ready(s)) {
++    const bool bf_ready = basalt::kernels::qsa_block_scores_bf16_ready(s);
++    if (bf_ready) {
+         const int64_t cols = std::min<int64_t>(m.max_blocks, (tp_nbid + 2 + 63) / 64 * 64);
+         // a window's scores stay in the L2 between the scorer and the select (96 MB on the 5090)
+         constexpr int64_t kWindowScoreBytes = 24ll << 20;
+@@ -202,12 +227,59 @@
+             sel_stride = cols;
+         }
+     }
++#if defined(PHOENIX_DEPTH_PROBE)
++    // Only narrow the score working set. Keep the original allocation, row
++    // stride, partition count, top-k, attention and non-BF16 paths intact.
++    const bool depth_eligible = tp_nbid >= kDepthBlocks && sel_win >= 256 && sel_win % 32 == 0 &&
++        T > sel_win && m.device == 0 && !ppc && LB == 0 && LE == g.n_layers &&
++        models::qwen4exp::shape_index() == models::qwen4exp::kA3bShape &&
++        g.n_layers == 40 && g.n_expert == 256 && g.n_expert_used == 8 &&
++        s.idx_dim == 128 && s.idx_n_head == 4 && s.idx_block == 4 && s.idx_top_k == 2048 &&
++        st.kv_fp4 && !st.kv_hybrid && m.attn && depth_device();
++#if defined(BASALT_PHOENIX_DEPTH) && BASALT_PHOENIX_DEPTH
++    bool depth_split = false;
++#endif
++#if defined(BASALT_PHOENIX_DEPTH_DIAG) && BASALT_PHOENIX_DEPTH_DIAG
++    bool first_bf = false, first_part = false;
++    int64_t small_calls = 0, small_rows = 0, retries = 0;
++#endif
++#endif
+     for (int64_t t0 = 0; t0 < T; t0 += sel_win) {
+         const int64_t nb = std::min(sel_win, T - t0);
+         const int32_t* steps0 = m.steps_dev + t0 * basalt::kernels::kStepCount;
+         // the grid reaches the batch's last query's n_bid (they rise with the position)
+         const int64_t active = (int64_t) m.steps_host[(size_t) ((t0 + nb - 1) * basalt::kernels::kStepCount +
+                                                                 basalt::kernels::kStepNBid)] + 1;
++#if defined(PHOENIX_DEPTH_PROBE) && defined(BASALT_PHOENIX_DEPTH) && BASALT_PHOENIX_DEPTH
++        if (depth_split && nb > kDepthRows) {
++            // Keep the parent window's reach for *every* slice so the radix
++            // partition and merge decisions match the original launch. The
++            // BF16 kernel bounds each score by its query's own block count.
++            for (int64_t off = 0; off < nb; off += kDepthRows) {
++                const int64_t rows = std::min(kDepthRows, nb - off);
++                const int32_t* substeps = steps0 + off * basalt::kernels::kStepCount;
++                if (!basalt::kernels::qsa_block_scores_bf16(
++                            st.idx_pooled, st.idx_pooled_stride, st.idx_dead, m.q_idx + (t0 + off) * IDXQ,
++                            substeps, rows, sel_stride, s, m.sel_scores, m.cs, active) ||
++                    !basalt::kernels::qsa_block_topk_part(
++                            m.sel_scores, substeps, rows, sel_stride, m.cap, s, m.sel_ids + (t0 + off) * m.cap,
++                            m.attn, tp_bytes, m.cs, active)) {
++                    // The original dispatch below overwrites the entire window
++                    // on the same stream if either backend declines.
++                    depth_split = false;
++#if defined(BASALT_PHOENIX_DEPTH_DIAG) && BASALT_PHOENIX_DEPTH_DIAG
++                    ++retries;
++#endif
++                    break;
++                }
++#if defined(BASALT_PHOENIX_DEPTH_DIAG) && BASALT_PHOENIX_DEPTH_DIAG
++                ++small_calls;
++                small_rows += rows;
++#endif
++            }
++            if (depth_split) continue;
++        }
++#endif
+         // the scores in BF16 MMA (NInfer's indexer scorer); a card without tensor cores keeps the FP32 scorers
+         const bool bf_call = basalt::kernels::qsa_block_scores_bf16(st.idx_pooled, st.idx_pooled_stride, st.idx_dead, m.q_idx + t0 * IDXQ,
+                                                                     steps0, nb, sel_stride, s, m.sel_scores, m.cs,
+@@ -230,10 +302,24 @@
+                                               sel_stride, s, m.sel_scores, m.cs, active);
+         // the partitioned radix select (NInfer's) where m.attn is free (not the two-pass scores' scratch), at every
+         // depth (the layout gives m.attn the room of its candidates); the same ids
+-        if (!(bf_call && basalt::kernels::qsa_block_topk_part(m.sel_scores, steps0, nb, sel_stride, m.cap, s,
+-                                                              m.sel_ids + t0 * m.cap, m.attn, tp_bytes, m.cs, active)))
++        const bool part_call = bf_call && basalt::kernels::qsa_block_topk_part(
++            m.sel_scores, steps0, nb, sel_stride, m.cap, s, m.sel_ids + t0 * m.cap, m.attn, tp_bytes, m.cs, active);
++        if (!part_call)
+             basalt::kernels::qsa_block_topk(m.sel_scores, steps0, nb, sel_stride, m.cap, s,
+                                             m.sel_ids + t0 * m.cap, m.cs, active);
++#if defined(PHOENIX_DEPTH_PROBE)
++        if (t0 == 0) {
++            // Ready and launchable are separate checks. Always use an unmodified
++            // full-width first window in each layer before allowing smaller calls.
++#if defined(BASALT_PHOENIX_DEPTH) && BASALT_PHOENIX_DEPTH
++            depth_split = depth_eligible && bf_ready && bf_call && part_call;
++#endif
++#if defined(BASALT_PHOENIX_DEPTH_DIAG) && BASALT_PHOENIX_DEPTH_DIAG
++            first_bf = bf_call;
++            first_part = part_call;
++#endif
++        }
++#endif
+         if (tp_call && tp_check) {
+             // this stage's own buffers, on its own card (a layer split runs one Prefill per card), freed with m.owned
+             if (m.tp_ref_sc == nullptr) {
+@@ -268,6 +354,18 @@
+             }
+         }
+     }
++#if defined(PHOENIX_DEPTH_PROBE) && defined(BASALT_PHOENIX_DEPTH_DIAG) && BASALT_PHOENIX_DEPTH_DIAG
++    if (qsa_index == 0 && tp_nbid >= kDepthBlocks && T > sel_win) {
++        static std::atomic<bool> reported{false};
++        if (!reported.exchange(true, std::memory_order_relaxed))
++            basalt::log::info("basalt prefill",
++                "phoenix depth blocks=%lld rows=%lld win=%lld stride=%lld eligible=%d ready=%d bf=%d part=%d "
++                "small_calls=%lld small_rows=%lld retries=%lld",
++                (long long) tp_nbid, (long long) T, (long long) sel_win, (long long) sel_stride,
++                (int) depth_eligible, (int) bf_ready, (int) first_bf, (int) first_part,
++                (long long) small_calls, (long long) small_rows, (long long) retries);
++    }
++#endif
+     // debugging aid: BASALT_QSA_DUMP=path appends each chunk's selection (qsa layer, p0, T, cap, then T x cap ids) for a
+     // comparison against another implementation's selected cells
+     if (const char* dump = std::getenv("BASALT_QSA_DUMP")) {
+diff --git a/src/models/qwen4exp/qwen4exp.cmake b/src/models/qwen4exp/qwen4exp.cmake
+--- a/src/models/qwen4exp/qwen4exp.cmake
++++ b/src/models/qwen4exp/qwen4exp.cmake
+@@ -247,6 +247,26 @@
+   src/models/qwen4exp/prefill/combine.cpp
+   src/models/qwen4exp/prefill/handoff.cpp)
+ target_include_directories(model_qwen4exp_prefill PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${_gpu_include_directories})
++
++# Phoenix compact experiment. This patch is only for a separate Qwen4 A3B HIP build.
++if(NOT BASALT_BACKEND STREQUAL "HIP" OR NOT BASALT_MODELS STREQUAL "qwen4exp"
++   OR NOT BASALT_HIP_ARCHES STREQUAL "gfx1201" OR NOT CMAKE_HIP_ARCHITECTURES STREQUAL "gfx1201")
++  message(FATAL_ERROR "Phoenix compact requires HIP, qwen4exp only and gfx1201 only")
++endif()
++set_property(SOURCE
++  src/models/qwen4exp/prefill/expert_fp16.cpp
++  src/models/qwen4exp/prefill/expert_mmq.cpp
++  src/models/qwen4exp/prefill/expert_stream.cpp
++  src/models/qwen4exp/prefill/experts.cpp
++  src/models/qwen4exp/prefill/layout.cpp
++  src/models/qwen4exp/prefill/qsa.cpp
++  APPEND PROPERTY COMPILE_DEFINITIONS
++  BASALT_PHOENIX_GROUP=1
++  BASALT_PHOENIX_ARENA=1
++  BASALT_PHOENIX_TIGHT=1
++  BASALT_PHOENIX_DEPTH_DIAG=1
++)
++
+ if(BASALT_BACKEND STREQUAL "HIP")
+   set_source_files_properties(src/models/qwen4exp/decode/verify/cpu_warm.cpp PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;-mf16c")
+ endif()
