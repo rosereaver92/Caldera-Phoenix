@@ -1,4 +1,52 @@
-# Caldera Phoenix 3.0
+# Caldera Phoenix 3.0.1
+
+**How much of a big chat export can a 16 GB RX 9070 XT and 32 GB of RAM read?**
+
+In a Windows test using synthetic records, Qwen4 35B A3B STQ 3-bit read **1.04 million fresh tokens in a single request**. With the model loaded, the median wait through the final answer fell from **13m 54s to 10m 21s**. Stock Caldera and Phoenix Compact returned the same text on each paper. They made the same two mistakes, too.
+
+[Run Phoenix on Windows](LAUNCHER.md) · [Check a correction offline](3.0.1/reader/README.md) · [Compare five Hermes profiles](3.0.1/hermes/README.md) · [Inspect the measurements](3.0.1/structured/README.md) · [Support Phoenix](https://ko-fi.com/oneandonlydiowashere)
+
+## What changed in 3.0.1?
+
+| Experiment | Stock Caldera | Phoenix Compact | Score for each setup |
+|---|---:|---:|---:|
+| [3.0, original papers](benchmarks/README.md) | 16m 00s | 12m 27s | 56/60 |
+| [3.0.1, first papers](3.0.1/README.md) | 9m 13s | 7m 25s | 36/60 |
+| [3.0.1, new papers with a blank answer form](3.0.1/structured/README.md) | 13m 54s | 10m 21s | 58/60 |
+
+**Read across each row.** Each study used different synthetic documents. The 25.5% reduction in the last row compares Compact with stock on the same three papers. There is no measured 25.5% gain over Phoenix 3.0. The existing [HIP patch](compact/README.md) was rebuilt. The build, input chunk limit and memory budget changed together.
+
+**What about ten minutes?** On three separate papers closer to 1,000,000 tokens, the full answers arrived in 9m 44s to 9m 47s. They scored 17, 17 and 19 out of 20. A second request using just the labelled lines got 20/20 each time. Including preparation, the two steps took [10m 04s to 10m 07s](3.0.1/structured/million-followup.csv). A real export would need a reliable way to find those lines. Three perfect full reads under ten minutes remain an open goal.
+
+## What can I use?
+
+- **Find a correction.** The new [Correction Reader](3.0.1/reader/README.md) shows the original message and later replies side by side. Try the included example with Python and Tkinter on Windows. The [notebook](3.0.1/notebook/README.md) shows how to keep a history of who changed what.
+- **Try Hermes.** The [five configuration examples, helper plugins and 76 recorded cases](3.0.1/hermes/README.md) cover Qwen Fast, Gemma Plus, Muse Plus, Muse Aggressive and MiniCPM5 Unbound. Gemma went from 3/6 to 6/6 on the small task set. Muse went from 5/6 to 6/6. Qwen Fast still missed an update. The examples print settings for an existing setup. The machine-specific shortcuts and credentials stay local.
+- **Read a long archive in pieces.** [Muse Aggressive](3.0.1/studies/README.md) took 18m 02s in five pieces plus a final answer versus 34m 49s in one go with the same cache settings. It got all 16 values but cited one extra line. Gemma copied 54/54 records across 17 pieces of a two-million-token document and then ran out of room to finish the answer.
+- **Choose an engine.** The included Windows launcher still uses stock [Caldera](https://github.com/yassinsolim/caldera). The separate Compact build powered the local Qwen Fast tests. [Tempest and newer Caldera trials](3.0.1/studies/README.md#engine-and-memory-checks) are recorded alongside memory use and failed checks. Tempest stayed experimental.
+
+![Sketch of a phoenix checking a corrected record in a notebook after reading a million tokens](docs/notebook.png)
+
+### Who suggested the tests?
+
+Thanks to two people in [r/LocalLLM](https://www.reddit.com/r/LocalLLM/comments/1yx4pxy/).
+
+- [u/Capt_Dread0](https://www.reddit.com/r/LocalLLM/comments/1yx4pxy/comment/19uwd4jui3hs2/) suggested keeping timestamps, explicit corrections and a running record, plus 1K–2K tokens of overlap. That led to the notebook and the section-boundary tests.
+- [u/SirRobinBlibs](https://www.reddit.com/r/LocalLLM/comments/1yx4pxy/comment/19ux29sdmz6px/) suggested matching the memory settings, tracing replies back to the original messages and checking facts far apart. That led to the Muse rerun and the late-correction tests.
+
+### Check the results yourself
+
+Download the repository, extract it and run this from its root with Python 3.12. It checks the public examples, saved answers, timing tables and expected failures offline. No GPU, model, account or private conversation is needed.
+
+~~~powershell
+python -I -B 3.0.1/check_all.py
+~~~
+
+[Detailed replication steps and paper export](3.0.1/structured/README.md) · [Earlier free-form test and export](3.0.1/README.md) · [Writing and attachment limits](3.0.1/hermes/README.md#how-far-did-the-writing-tests-get) · [Notices](NOTICE.md)
+
+Codex assisted with code, testing and documentation. The illustrations are AI-generated.
+
+## Previous study · Phoenix 3.0
 
 **1M context on a Radeon RX 9070 XT with 16 GB of VRAM and 32 GB of system RAM.** Phoenix pairs a Windows launcher for [Caldera](https://github.com/yassinsolim/caldera) with a set of Qwen4 35B A3B STQ 3-bit experiments you can inspect and repeat.
 
@@ -8,7 +56,7 @@
 
 The compact build returned the same answer byte for byte on all three pairs, including four mistakes. Median request time fell **22.2%**. Both configurations missed the goal of full marks in under ten minutes. The timings include the answer and exclude model loading. The tests used synthetic records, short answers and zero reused prompt tokens.
 
-**Which models finished 1M in one go?** Qwen4 did it in all six new runs. In an earlier, separate test, Muse Aggressive STQ handled 1,008,882 input tokens in 34m 49s and scored 16/16. Gemma needed nine sections and a final summary. Regular Muse passed at 249K and missed the 1M deadline. MiniCPM5 passed a 195K lookup. Each test had different questions and scoring.
+**Which models finished 1M in one go?** Qwen4 did it in all six 3.0 runs. In an earlier, separate test, Muse Aggressive STQ handled 1,008,882 input tokens in 34m 49s and scored 16/16. Gemma needed nine sections and a final summary. Regular Muse passed at 249K and missed the 1M deadline. MiniCPM5 passed a 195K lookup. Each test had different questions and scoring.
 
 | What you want to do | Start here |
 | --- | --- |
@@ -44,7 +92,7 @@ If the launcher refuses to start, read the memory or GPU message. Phoenix never 
 
 ## What Phoenix adds to Caldera
 
-[Caldera](https://github.com/yassinsolim/caldera) supplies the inference engine and already supports the million-token Qwen run. Phoenix adds Windows startup checks, memory settings, a repeatable benchmark and an optional source patch. The patch groups compatible experts and reuses temporary memory while reading the prompt. Running the normal shortcut does not enable it. [Tempest](https://github.com/rimuwu1/tempest) is a separate project. Neither side of this comparison ran Tempest.
+[Caldera](https://github.com/yassinsolim/caldera) supplies the inference engine and already supports the million-token Qwen run. Phoenix adds Windows startup checks, memory settings, a repeatable benchmark and an optional source patch. The patch groups compatible experts and reuses temporary memory while reading the prompt. Running the normal shortcut does not enable it. [Tempest](https://github.com/rimuwu1/tempest) is a separate project. The 3.0 comparison used stock and Compact only.
 
 On this machine an extra host copy of a long conversation nearly exhausted Windows commit headroom. Caldera exposes settings that prevent it. Phoenix sets the minimum conversation parking length above the entire supported context, limits the resident expert budget, keeps one active request and monitors commit headroom. No driver, pagefile or engine change is required.
 

@@ -10,3 +10,6 @@
 *.txt text eol=lf
 compact/LICENSE text eol=lf
 compact/THIRD_PARTY_LICENSES text eol=lf
+*.zlib binary
+/3.0.1/night/** -text whitespace=cr-at-eol
+/3.0.1/reader/** -text whitespace=cr-at-eol

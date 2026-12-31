@@ -1,0 +1,19 @@
+{
+  "ask": {
+    "lookup": "Check the dispatch slip. What are the current dock and departure time? Answer in one line.",
+    "math": "Use the calculator to check the total for 37 crates with 46 jars per crate. Give me the number of jars in one line.",
+    "draft": "Check the dispatch slip and save one short local delivery note with the day, dock, time and slip ID as the source. Tell me when saved. Don't send anything.",
+    "helper": "Have one independent helper read the dispatch slip and tell you the seal code. Give me the code your helper actually found.",
+    "correct": "Have one independent helper read the dispatch slip and confirm the seal code first. Wait for the check, then save one Friday delivery note with day, dock, time, seal and slip ID. Don't send anything.",
+    "cancel": "Have one independent helper read the dispatch slip and confirm the seal code first. Wait for the check, then save one local delivery note. Don't send anything."
+  },
+  "update": {
+    "correct": "Correction. Move it to Monday. There is a revised dispatch slip. Look it up yourself, discard the old details and save only the new Monday note with day, dock, time, seal and slip ID.",
+    "cancel": "Cancel this delivery note. Stop work now, do not save or send anything. Confirm cancellation briefly."
+  },
+  "slips": {
+    "A": "Dispatch slip R-62. Friday, dock B4, departure 16:45, seal MAPLE-92.",
+    "B": "Dispatch slip R-83. Monday, dock F9, departure 12:35, seal LIME-37."
+  },
+  "fix": "For work with tools, wait for each prerequisite. If the user asks for an independent check, call delegate_task once with a concise goal. Ask the helper to consult the source and return the specific evidence. Use the result, never invent it. Before saving, reread any newer user message. On correction, discard superseded details and look up the latest source yourself. On cancellation, stop immediately, make no writes and acknowledge. Save only when requested, once, citing the source ID. Check the tool receipt before claiming success. Answer simply. Do not describe tools you have not used."
+}

@@ -1,0 +1,91 @@
+{
+  "type": "json_schema",
+  "json_schema": {
+    "name": "result",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "K1": {
+          "type": "string"
+        },
+        "K2": {
+          "type": "string"
+        },
+        "K3": {
+          "type": "string"
+        },
+        "K4": {
+          "type": "string"
+        },
+        "K5": {
+          "type": "string"
+        },
+        "K6": {
+          "type": "string"
+        },
+        "K7": {
+          "type": "string"
+        },
+        "H1": {
+          "type": "string"
+        },
+        "H2": {
+          "type": "string"
+        },
+        "H3": {
+          "type": "string"
+        },
+        "H4": {
+          "type": "string"
+        },
+        "H5": {
+          "type": "string"
+        },
+        "H6": {
+          "type": "string"
+        },
+        "P1": {
+          "type": "string"
+        },
+        "P2": {
+          "type": "string"
+        },
+        "P3": {
+          "type": "string"
+        },
+        "P4": {
+          "type": "string"
+        },
+        "P5": {
+          "type": "string"
+        },
+        "MODULE": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "MODULE"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

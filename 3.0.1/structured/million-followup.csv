@@ -1,0 +1,4 @@
+paper,source_tokens,input_tokens,cached,read_tps,output_tokens,write_tps,primary_seconds,primary_score_of_20,review_input,review_cached,review_seconds,review_score_of_20,first_send_through_review_seconds,preparation_through_review_seconds,preparation_through_release_seconds
+1,1000083,1000106,0,1713.6,201,64.4,586.8368,17,920,0,5.094,20,592.0479,607.0854,613.1662
+2,1000093,1000116,0,1720.1,202,67.0,584.5228,17,929,0,4.9102,20,589.5238,604.335,610.369
+3,1000084,1000107,0,1721.2,202,64.6,584.2648,19,923,0,4.9689,20,589.3242,604.1727,609.8733

@@ -1,0 +1,5 @@
+pair,model,candidate,model_sha256,input_tokens,stock_read_tokens_s,candidate_read_tokens_s,stock_reply_tokens_s,candidate_reply_tokens_s,stock_out_of_5,candidate_out_of_5,identical_text,compared_rows,matching_top_tokens,same_log_probs,mean_kl_nats,lazy_vmm
+mt3,muse,tempest,6ecfeab6841c39bd5d91fbc1c742984bd999e2aba9ab968da80997cbada785c8,5067,1615.08,1645.66,34.62,35.95,5,5,True,12,12,False,4.406710606302502e-05,off_for_candidate
+qc2,qwen,compact,68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703,7236,1188.8,1269.87,60.24,58.89,5,5,True,12,12,True,0.0,default
+qt1,qwen,tempest,68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703,7236,1300.67,813.89,54.03,43.82,5,5,True,12,12,False,0.004698957030374962,default
+qu1,qwen,updated,68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703,7236,1322.42,1336.04,61.11,42.01,5,5,True,12,12,False,0.00028923626603607463,default

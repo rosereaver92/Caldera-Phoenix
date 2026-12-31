@@ -1,0 +1,4 @@
+name: phoenix3-goal-only
+version: 0.1.0
+description: "Expose a single goal to the temporary local Gemma helper. Keep the original tool implementation."
+author: Phoenix 3

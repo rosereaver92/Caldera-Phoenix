@@ -1,0 +1,32 @@
+{
+  "gemma": {
+    "name": "gemma-plus",
+    "context": 131072,
+    "model": "gemma-control",
+    "port": 28752
+  },
+  "muse": {
+    "name": "muse-plus",
+    "context": 262144,
+    "model": "phoenix-muse",
+    "port": 28985
+  },
+  "aggressive": {
+    "name": "muse-aggressive",
+    "context": 1048576,
+    "model": "muse-1m",
+    "port": 28751
+  },
+  "qwen": {
+    "name": "qwen-fast",
+    "context": 1048576,
+    "model": "qwen4-35b-a3b-stq",
+    "port": 28986
+  },
+  "mini": {
+    "name": "minicpm5",
+    "context": 163840,
+    "model": "phoenix3-mini",
+    "port": 28988
+  }
+}

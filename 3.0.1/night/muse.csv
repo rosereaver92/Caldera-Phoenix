@@ -1,0 +1,4 @@
+method,window,global_kv,source_tokens,elapsed_seconds,correct_words_of_16,correct_with_exact_sources_of_16,requests,input_tokens,reused_tokens,generated_tokens,reasoning_tokens,client_seconds,api_read_seconds,api_reply_seconds,api_read_tokens_per_second,api_reply_tokens_per_second
+EarlierSingle,1048576,NVFP4,1008730,2089.26,16,NotRequested,1,1008882,0,894,699,2089.26,2039.1237,50.0165,494.76,17.87
+EarlierFive,262144,FP16,1008730,1048.906,15,15,6,1084582,0,1333,0,1046.467,1001.6481,44.5278,1082.8,29.94
+MatchedFive,1048576,NVFP4,1008730,1082.328,16,15,6,1084608,0,1448,0,1079.952,1031.632,48.0277,1051.35,30.15

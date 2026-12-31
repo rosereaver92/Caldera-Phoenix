@@ -1,0 +1,4 @@
+name: phoenix301-current
+version: 0.1.0
+description: "Remind a dedicated Qwen agent to use the corrected source and double-check the draft when the user explicitly requests a replacement."
+author: Phoenix

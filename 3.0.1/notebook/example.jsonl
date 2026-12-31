@@ -1,0 +1,14 @@
+{"date":"2026-12-01T13:00:00+01:00","id":"n0","kind":"confirmed","quote":"Jo wrote red.","role":"owner","source":"meeting","speaker":"Jo","topic":"Car","value":"red"}
+{"date":"2026-12-02T13:00:00+01:00","id":"n1","kind":"plan","quote":"Jo wrote pink.","role":"owner","source":"meeting","speaker":"Jo","topic":"Car","value":"pink"}
+{"date":"2026-12-03T13:00:00+01:00","id":"n2","kind":"hypothesis","quote":"Jo wrote black.","role":"owner","source":"meeting","speaker":"Jo","topic":"Car","value":"black"}
+{"date":"2026-12-04T13:00:00+01:00","id":"n3","kind":"opinion","quote":"Jo wrote green.","role":"owner","source":"meeting","speaker":"Jo","topic":"Car","value":"green"}
+{"date":"2026-12-05T13:00:00+01:00","id":"n4","kind":"correction","quote":"Jo wrote blue.","replaces":"n0","role":"owner","source":"meeting","speaker":"Jo","topic":"Car","value":"blue"}
+{"date":"2026-12-06T13:00:00+01:00","id":"n5","kind":"confirmed","quote":"Max wrote brown.","role":"owner","source":"meeting","speaker":"Max","topic":"Car","value":"brown"}
+{"date":"2026-12-07T13:00:00+01:00","id":"n6","kind":"accepted","quote":"Jo wrote west.","role":"owner","source":"meeting","speaker":"Jo","topic":"Door","value":"west","version":3}
+{"date":"2026-12-08T13:00:00+01:00","id":"n7","kind":"rejected","quote":"Jo wrote south.","role":"owner","source":"meeting","speaker":"Jo","topic":"Door","value":"south","version":7}
+{"date":"2026-12-09T13:00:00+01:00","id":"n8","kind":"accepted","quote":"Jo wrote east.","role":"owner","source":"meeting","speaker":"Jo","topic":"Door","value":"east","version":1}
+{"date":"2026-12-10T13:00:00+01:00","id":"n9","kind":"confirmed","quote":"Jo wrote C.","role":"owner","source":"meeting","speaker":"Jo","topic":"Room","value":"C"}
+{"date":"2026-12-11T13:00:00+01:00","id":"n10","kind":"confirmed","quote":"Jo wrote E.","role":"owner","source":"meeting","speaker":"Jo","topic":"Room","value":"E"}
+{"date":"2026-12-12T13:00:00+01:00","id":"n11","kind":"intent","quote":"Jo wrote walk.","role":"owner","source":"meeting","speaker":"Jo","topic":"Trips","value":"walk"}
+{"date":"2026-12-13T13:00:00+01:00","id":"n12","kind":"correction","quote":"Jo wrote go.","replaces":"n101","role":"owner","source":"meeting","speaker":"Jo","topic":"Missing","value":"go"}
+{"confidence":"low","date":"2026-12-14T13:00:00+01:00","id":"n13","kind":"confirmed","quote":"Jo wrote flies.","role":"owner","source":"meeting","speaker":"Jo","topic":"Cows","value":"flies"}

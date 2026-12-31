@@ -1,0 +1,19 @@
+{
+  "kit": "c7b127d04dc436191494fe013a5269d9b5d9e9d7aa8406dbab4e6f91d84bc99f",
+  "source": "bde86b041fc8f2fafcd383c5c481438c35274101",
+  "patch": "612fb5bcf74bea11a9b0d0eafadc4daf23f5e0f159901e55ce60e280a6df8622",
+  "same_bytes": {
+    "src/bin/basalt.exe": false,
+    "src/bin/basalt-device.exe": false,
+    "src/bin/amdhip64_7.dll": true,
+    "src/data/profiles/qwen4exp-40x256.prof": true
+  },
+  "original": "4f6df774e36ffa935ed7fb3e155ce7241465c1426a3ae13ea8350e250b71f9a0",
+  "rebuilt": "695995e60cf5c566a883ff6c731a585cb1ac274d4bd84363d8a2739da8c0fdee",
+  "compiled_flags": 148,
+  "simulated_commands": 6,
+  "equal_arguments_except_install_path": true,
+  "rejected_bad_flag": true,
+  "gpu": false,
+  "issued_model_request": false
+}

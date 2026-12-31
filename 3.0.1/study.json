@@ -1,0 +1,227 @@
+{
+  "arms": {
+    "A": {
+      "variant": "stock",
+      "binary": "362edd63f5524d289c0f580f57d35c8bcedecac4c1dceaa443ee10ead3c4732f",
+      "cap": "auto:8192",
+      "budget": 0.5,
+      "share": "d"
+    },
+    "B": {
+      "variant": "compact",
+      "binary": "4f6df774e36ffa935ed7fb3e155ce7241465c1426a3ae13ea8350e250b71f9a0",
+      "cap": "auto:16384",
+      "budget": 1.0,
+      "share": "d"
+    }
+  },
+  "context": 1048576,
+  "cache": "nvfp4",
+  "spec": 8,
+  "drafter": "dflash2",
+  "weight_sha256": "68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703",
+  "prior_abort": true,
+  "speed_gate": false,
+  "order": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    1
+  ],
+  "pairs": [
+    {
+      "expected": {
+        "K1": "386567",
+        "K2": "466342",
+        "K3": "629206",
+        "K4": "963900",
+        "K5": "522526",
+        "K6": "222820",
+        "K7": "217670",
+        "H1": "pine|S596,S367",
+        "H2": "basil|S219,S799",
+        "H3": "fern|S714,S435",
+        "H4": "rose|S620,S729",
+        "H5": "tulip|S759,S186",
+        "H6": "iris|S101,S970",
+        "P1": ";",
+        "P2": "x + 6",
+        "P3": ">=",
+        "P4": "quota",
+        "P5": "pieces",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "sha256": "ba7656ec08409359df9a1c81253f48fb999ec50648cb45d2854652db96f0f1cf",
+      "seed": 686611414,
+      "body_tokens": 1044466,
+      "A": {
+        "input": 1044489,
+        "output": 188,
+        "reused": 0,
+        "finish": "stop",
+        "time_ns": 552968000000,
+        "load_seconds": 8.98,
+        "first_token_s": 550.078,
+        "read_ms": 549693.2,
+        "reply_ms": 3167.2,
+        "read_tps": 1900.1,
+        "reply_tps": 59.4,
+        "score": 0,
+        "chunk": [
+          "8192"
+        ],
+        "reply": "{\"K1\":\"386567\",\"K2\":\"466342\",\"K3\":\"629206\",\"K4\":\"963900\",\"K5\":\"522526\",\"K6\":\"222820\",\"K7\":\"217670\",\"H1\":\"pine|S596,S367\",\"H2\":\"basil|S219,S799\",\"H3\":\"fern|S714,S435\",\"H4\":\"rose|S620,S729\",\"H5\":\"cedar|S759,S186\",\"H6\":\"iris|S101,S970\",\"P1\":\";\",\"P2\":\"x + 6\",\">=\",\"quota\",\"pieces\",\"def double(n): return n * 2\"}",
+        "sha256": "a691993824d9aa48526f217f43b8d19dd4ef5d0b3d73b00dac32a2c62d8fccf4"
+      },
+      "B": {
+        "input": 1044489,
+        "output": 188,
+        "reused": 0,
+        "finish": "stop",
+        "time_ns": 444844000000,
+        "load_seconds": 9.84,
+        "first_token_s": 442.047,
+        "read_ms": 441595.8,
+        "reply_ms": 3162.6,
+        "read_tps": 2365.3,
+        "reply_tps": 59.4,
+        "score": 0,
+        "chunk": [
+          "14336"
+        ],
+        "reply": "{\"K1\":\"386567\",\"K2\":\"466342\",\"K3\":\"629206\",\"K4\":\"963900\",\"K5\":\"522526\",\"K6\":\"222820\",\"K7\":\"217670\",\"H1\":\"pine|S596,S367\",\"H2\":\"basil|S219,S799\",\"H3\":\"fern|S714,S435\",\"H4\":\"rose|S620,S729\",\"H5\":\"cedar|S759,S186\",\"H6\":\"iris|S101,S970\",\"P1\":\";\",\"P2\":\"x + 6\",\">=\",\"quota\",\"pieces\",\"def double(n): return n * 2\"}",
+        "sha256": "a691993824d9aa48526f217f43b8d19dd4ef5d0b3d73b00dac32a2c62d8fccf4"
+      }
+    },
+    {
+      "expected": {
+        "K1": "968138",
+        "K2": "985572",
+        "K3": "417970",
+        "K4": "228597",
+        "K5": "166029",
+        "K6": "944061",
+        "K7": "436218",
+        "H1": "oak|S195,S893",
+        "H2": "sage|S962,S914",
+        "H3": "tulip|S535,S355",
+        "H4": "willow|S951,S781",
+        "H5": "basil|S806,S257",
+        "H6": "fig|S116,S537",
+        "P1": "|",
+        "P2": "x + 8",
+        "P3": ">=",
+        "P4": "spots",
+        "P5": "pieces",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "sha256": "2c90ddaa2fc4aa8180df23cf79487bee6275e306d5abaed0d04976d97da7a15c",
+      "seed": 817797513,
+      "body_tokens": 1044469,
+      "A": {
+        "input": 1044492,
+        "output": 202,
+        "reused": 0,
+        "finish": "stop",
+        "time_ns": 446578000000,
+        "load_seconds": 9.73,
+        "first_token_s": 442.563,
+        "read_ms": 442285.5,
+        "reply_ms": 4193.7,
+        "read_tps": 2361.6,
+        "reply_tps": 48.2,
+        "score": 18,
+        "chunk": [
+          "8192"
+        ],
+        "reply": "{\"K1\":\"968138\",\"K2\":\"985572\",\"K3\":\"417970\",\"K4\":\"228597\",\"K5\":\"166029\",\"K6\":\"944061\",\"K7\":\"436218\",\"H1\":\"oak|S195,S893\",\"H2\":\"sage|S914,S962\",\"H3\":\"tulip|S535,S355\",\"H4\":\"willow|S951,S781\",\"H5\":\"juniper|S806,S257\",\"H6\":\"fig|S116,S537\",\"P1\":\"|\",\"P2\":\"x + 8\",\"P3\":\">=\",\"P4\":\"spots\",\"P5\":\"pieces\",\"MODULE\":\"def double(n): return n * 2\"}",
+        "sha256": "d340ef48a240d5c72b1d8dfffd91e6873dcaa69d7b6089f63236857543c868d1"
+      },
+      "B": {
+        "input": 1044492,
+        "output": 202,
+        "reused": 0,
+        "finish": "stop",
+        "time_ns": 367813000000,
+        "load_seconds": 9.72,
+        "first_token_s": 363.344,
+        "read_ms": 363063.4,
+        "reply_ms": 4667.4,
+        "read_tps": 2876.9,
+        "reply_tps": 43.3,
+        "score": 18,
+        "chunk": [
+          "14336"
+        ],
+        "reply": "{\"K1\":\"968138\",\"K2\":\"985572\",\"K3\":\"417970\",\"K4\":\"228597\",\"K5\":\"166029\",\"K6\":\"944061\",\"K7\":\"436218\",\"H1\":\"oak|S195,S893\",\"H2\":\"sage|S914,S962\",\"H3\":\"tulip|S535,S355\",\"H4\":\"willow|S951,S781\",\"H5\":\"juniper|S806,S257\",\"H6\":\"fig|S116,S537\",\"P1\":\"|\",\"P2\":\"x + 8\",\"P3\":\">=\",\"P4\":\"spots\",\"P5\":\"pieces\",\"MODULE\":\"def double(n): return n * 2\"}",
+        "sha256": "d340ef48a240d5c72b1d8dfffd91e6873dcaa69d7b6089f63236857543c868d1"
+      }
+    },
+    {
+      "expected": {
+        "K1": "655615",
+        "K2": "349714",
+        "K3": "715792",
+        "K4": "341272",
+        "K5": "160406",
+        "K6": "393503",
+        "K7": "579875",
+        "H1": "oak|S618,S254",
+        "H2": "violet|S862,S749",
+        "H3": "sage|S382,S414",
+        "H4": "willow|S711,S311",
+        "H5": "lime|S504,S850",
+        "H6": "cedar|S622,S755",
+        "P1": ":",
+        "P2": "x + 27",
+        "P3": ">=",
+        "P4": "stock",
+        "P5": "pieces",
+        "MODULE": "def double(n): return n * 2"
+      },
+      "sha256": "cc62446e4389e78065a79c8632484b8a1d80ee7958127c0e54ae2deda6105e58",
+      "seed": 950300596,
+      "body_tokens": 1044480,
+      "A": {
+        "input": 1044503,
+        "output": 200,
+        "reused": 0,
+        "finish": "stop",
+        "time_ns": 651860000000,
+        "load_seconds": 9.7,
+        "first_token_s": 648.797,
+        "read_ms": 648524.5,
+        "reply_ms": 3248.0,
+        "read_tps": 1610.6,
+        "reply_tps": 61.6,
+        "score": 18,
+        "chunk": [
+          "8192"
+        ],
+        "reply": "{\"K1\":\"655615\",\"K2\":\"349714\",\"K3\":\"715792\",\"K4\":\"341272\",\"K5\":\"160406\",\"K6\":\"393503\",\"K7\":\"579875\",\"H1\":\"oak|S618,S254\",\"H2\":\"jasmine|S862,S850\",\"H3\":\"sage|S382,S414\",\"H4\":\"willow|S711,S311\",\"H5\":\"lime|S504,S850\",\"H6\":\"cedar|S622,S755\",\"P1\":\":\",\"P2\":\"27\",\"P3\":\">=\",\"P4\":\"stock\",\"P5\":\"pieces\",\"MODULE\":\"def double(n): return n * 2\"}",
+        "sha256": "80d997091ca43fe9b6f2137838a37164b6bdb5fc4c54b590630b9bba053ccdac"
+      },
+      "B": {
+        "input": 1044503,
+        "output": 200,
+        "reused": 0,
+        "finish": "stop",
+        "time_ns": 463922000000,
+        "load_seconds": 10.53,
+        "first_token_s": 460.938,
+        "read_ms": 460534.0,
+        "reply_ms": 3308.2,
+        "read_tps": 2268.0,
+        "reply_tps": 60.5,
+        "score": 18,
+        "chunk": [
+          "14336"
+        ],
+        "reply": "{\"K1\":\"655615\",\"K2\":\"349714\",\"K3\":\"715792\",\"K4\":\"341272\",\"K5\":\"160406\",\"K6\":\"393503\",\"K7\":\"579875\",\"H1\":\"oak|S618,S254\",\"H2\":\"jasmine|S862,S850\",\"H3\":\"sage|S382,S414\",\"H4\":\"willow|S711,S311\",\"H5\":\"lime|S504,S850\",\"H6\":\"cedar|S622,S755\",\"P1\":\":\",\"P2\":\"27\",\"P3\":\">=\",\"P4\":\"stock\",\"P5\":\"pieces\",\"MODULE\":\"def double(n): return n * 2\"}",
+        "sha256": "80d997091ca43fe9b6f2137838a37164b6bdb5fc4c54b590630b9bba053ccdac"
+      }
+    }
+  ]
+}
